@@ -1,0 +1,6 @@
+{
+  "name": "Aiko AI Assistant",
+  "description": "Lightweight desktop AI assistant console powered by Gemini with runtime-replaceable API key, voice I/O, and safe desktop tools.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

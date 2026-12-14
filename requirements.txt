@@ -1,0 +1,17 @@
+# Core Backend & Server
+fastapi>=0.115.0
+uvicorn>=0.32.0
+pydantic>=2.9.0
+
+# Official Google GenAI SDK
+google-genai>=1.10.0
+
+# System Telemetry & Process Inspection
+psutil>=6.1.0
+
+# Optional Desktop Helpers (Screenshots & Clipboard on Windows/macOS/Linux)
+pillow>=10.4.0
+pyperclip>=1.9.0
+
+# Standalone Windows .exe Packaging
+pyinstaller>=6.11.0

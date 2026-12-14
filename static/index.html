@@ -1,0 +1,2381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aiko · Ocean Twilight &amp; Universal Orb Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #060812;
+        --bg-glass: rgba(16, 20, 36, 0.52);
+        --bg-glass-strong: rgba(24, 30, 52, 0.68);
+        --border-glass: rgba(255, 196, 224, 0.22);
+        --border-active: rgba(56, 189, 248, 0.52);
+        --sakura: #ff85b3;
+        --rain-cyan: #38bdf8;
+        --twilight-violet: #a78bfa;
+        --soft-gold: #fde68a;
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: "Inter", "Noto Sans Sinhala", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--rain-cyan);
+        outline-offset: 2px;
+      }
+
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Living Ocean Sunset-to-Moonrise Fixed Layer */
+      .scene-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .sky-night {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #040714 0%, #09112b 42%, #131d40 68%, #060812 100%);
+      }
+
+      .sky-sunset {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #120d2c 0%, #3a1b47 36%, #9a345c 56%, #ea7e66 67%, #14132a 100%);
+        transition: opacity 0.3s ease;
+      }
+
+      .sky-stars {
+        position: absolute;
+        inset: 0 0 34% 0;
+      }
+
+      .sky-star {
+        position: absolute;
+        border-radius: 999px;
+        background: #f8fafc;
+        box-shadow: 0 0 6px rgba(224, 242, 254, 0.7);
+      }
+
+      .celestial-sun {
+        position: absolute;
+        left: 38%;
+        width: 120px;
+        height: 120px;
+        border-radius: 999px;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle, #fef3c7 0%, #fb923c 44%, rgba(255, 133, 179, 0.45) 72%, transparent 100%);
+        box-shadow: 0 0 70px rgba(251, 146, 60, 0.55);
+      }
+
+      .celestial-moon {
+        position: absolute;
+        left: 66%;
+        width: 82px;
+        height: 82px;
+        border-radius: 999px;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle at 36% 36%, #ffffff 0%, #e0f2fe 58%, rgba(56, 189, 248, 0.25) 100%);
+        box-shadow: 0 0 46px rgba(186, 230, 253, 0.55), 0 0 95px rgba(56, 189, 248, 0.22);
+      }
+
+      .ocean-horizon {
+        position: absolute;
+        inset: 66% 0 0 0;
+        overflow: hidden;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        background: linear-gradient(180deg, rgba(13, 25, 54, 0.92) 0%, rgba(8, 16, 38, 0.96) 52%, #050812 100%);
+      }
+
+      .ocean-warm-glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 55% 65% at 38% 0%, rgba(251, 146, 60, 0.42), rgba(255, 133, 179, 0.16) 45%, transparent 78%);
+      }
+
+      @keyframes ocean-drift-a {
+        0%, 100% { transform: translate3d(-1.5%, 0, 0); }
+        50% { transform: translate3d(1.5%, 2px, 0); }
+      }
+
+      @keyframes ocean-drift-b {
+        0%, 100% { transform: translate3d(1.5%, 1px, 0); }
+        50% { transform: translate3d(-1.5%, -2px, 0); }
+      }
+
+      @keyframes boat-glide {
+        0% { transform: translate3d(0px, 0px, 0px); opacity: 0.45; }
+        50% { transform: translate3d(95px, -1px, 0px); opacity: 0.9; }
+        100% { transform: translate3d(0px, 0px, 0px); opacity: 0.45; }
+      }
+
+      @keyframes lantern-glow {
+        0%, 100% { opacity: 0.55; transform: scale(0.92); }
+        50% { opacity: 1; transform: scale(1.12); }
+      }
+
+      .sun-reflect {
+        position: absolute;
+        left: 38%;
+        top: 0;
+        height: 100%;
+        width: 150px;
+        transform: translateX(-50%);
+        background: repeating-linear-gradient(180deg, rgba(253, 230, 138, 0.5) 0px, rgba(251, 146, 60, 0.35) 3px, transparent 5px, transparent 14px);
+        -webkit-mask-image: radial-gradient(ellipse 65% 95% at 50% 0%, black 25%, transparent 85%);
+        mask-image: radial-gradient(ellipse 65% 95% at 50% 0%, black 25%, transparent 85%);
+        animation: ocean-drift-a 9s ease-in-out infinite;
+      }
+
+      .moon-reflect {
+        position: absolute;
+        left: 66%;
+        top: 0;
+        height: 100%;
+        width: 120px;
+        transform: translateX(-50%);
+        background: repeating-linear-gradient(180deg, rgba(224, 242, 254, 0.55) 0px, rgba(56, 189, 248, 0.3) 3px, transparent 5px, transparent 15px);
+        -webkit-mask-image: radial-gradient(ellipse 60% 95% at 50% 0%, black 20%, transparent 82%);
+        mask-image: radial-gradient(ellipse 60% 95% at 50% 0%, black 20%, transparent 82%);
+        animation: ocean-drift-b 12s ease-in-out infinite;
+      }
+
+      .boat-light {
+        position: absolute;
+        left: 52%;
+        top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        animation: boat-glide 38s ease-in-out infinite;
+      }
+
+      .shore-svg {
+        position: absolute;
+        left: 0;
+        bottom: 31%;
+        width: 100%;
+        height: 136px;
+      }
+
+      .lantern-dot {
+        position: absolute;
+        border-radius: 999px;
+        animation: lantern-glow 3.6s ease-in-out infinite;
+      }
+
+      #ambientCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Shell & iOS Pure Glass */
+      .shell {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        max-width: 1440px;
+        min-height: 100dvh;
+        margin: 0 auto;
+        padding: 10px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-sizing: border-box;
+      }
+
+      .ios-glass {
+        background: var(--bg-glass);
+        border: 1px solid var(--border-glass);
+        border-radius: 22px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 18px 42px rgba(3, 5, 14, 0.48);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+      }
+
+      .ios-glass-strong {
+        background: var(--bg-glass-strong);
+        border: 1px solid var(--border-glass);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 24px 60px rgba(2, 4, 12, 0.65);
+        backdrop-filter: blur(24px) saturate(145%);
+        -webkit-backdrop-filter: blur(24px) saturate(145%);
+      }
+
+      /* Top Bar */
+      .top-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 14px;
+        border-radius: 18px;
+        flex: 0 0 auto;
+        min-height: 52px;
+      }
+
+      .brand-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .state-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 196, 224, 0.2);
+        background: rgba(255, 255, 255, 0.05);
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .top-meta {
+        font-size: 12px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .key-badge-btn {
+        background: transparent;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        font-size: 11.5px;
+      }
+
+      .key-badge-btn:hover {
+        text-decoration: underline;
+      }
+
+      .top-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .nav-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 3px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 196, 224, 0.18);
+        background: rgba(6, 8, 18, 0.55);
+      }
+
+      .nav-tab-btn {
+        height: 26px;
+        padding: 0 11px;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .nav-tab-btn.active {
+        background: linear-gradient(90deg, rgba(255, 133, 179, 0.24), rgba(56, 189, 248, 0.24));
+        color: var(--text-primary);
+        border: 1px solid rgba(255, 196, 224, 0.28);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 11px;
+        border: 1px solid var(--border-glass);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-primary);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .btn:hover {
+        border-color: var(--border-active);
+        background: rgba(56, 189, 248, 0.14);
+      }
+
+      .btn-sakura {
+        border-color: rgba(255, 133, 179, 0.42);
+        background: rgba(255, 133, 179, 0.16);
+      }
+
+      .btn[aria-pressed="true"] {
+        border-color: var(--border-active);
+        background: rgba(56, 189, 248, 0.16);
+        color: var(--rain-cyan);
+      }
+
+      .alert-banner {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(251, 113, 133, 0.35);
+        background: rgba(244, 63, 94, 0.14);
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+
+      .alert-banner.visible {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      /* Assistant Tab 3-Column Grid */
+      .dash-grid {
+        display: grid;
+        grid-template-columns: minmax(230px, 260px) minmax(0, 1fr) minmax(238px, 268px);
+        gap: 12px;
+        flex: 1 1 auto;
+        align-items: stretch;
+      }
+
+      .dash-grid.hidden {
+        display: none;
+      }
+
+      .side-card {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 196, 224, 0.26) transparent;
+      }
+
+      .chat-scroll::-webkit-scrollbar,
+      .side-card::-webkit-scrollbar,
+      .settings-tab::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      .chat-scroll::-webkit-scrollbar-track,
+      .side-card::-webkit-scrollbar-track,
+      .settings-tab::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .chat-scroll::-webkit-scrollbar-thumb,
+      .side-card::-webkit-scrollbar-thumb,
+      .settings-tab::-webkit-scrollbar-thumb {
+        background: rgba(255, 196, 224, 0.26);
+        border-radius: 9999px;
+      }
+
+      .section-title {
+        margin: 0 0 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .choice-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .choice-card {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 196, 224, 0.14);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-primary);
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .choice-card > div {
+        min-width: 0;
+      }
+
+      .choice-card.active {
+        border-color: var(--border-active);
+        background: linear-gradient(90deg, rgba(255, 133, 179, 0.16), rgba(167, 139, 250, 0.15), rgba(56, 189, 248, 0.16));
+      }
+
+      .choice-title {
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .choice-sub {
+        font-size: 10.5px;
+        color: var(--text-muted);
+      }
+
+      .seg-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .seg-btn {
+        border-radius: 10px;
+        border: 1px solid rgba(255, 196, 224, 0.14);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-muted);
+        padding: 6px;
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .seg-btn.active {
+        border-color: var(--border-active);
+        background: rgba(56, 189, 248, 0.16);
+        color: var(--text-primary);
+      }
+
+      .field-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .shortcut-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .shortcut-btn {
+        height: 31px;
+        padding: 0 9px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 196, 224, 0.16);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-secondary);
+        font-size: 11.5px;
+        text-align: left;
+        cursor: pointer;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .shortcut-btn:hover {
+        border-color: var(--border-active);
+        color: var(--text-primary);
+      }
+
+      /* Center Stage */
+      .center-stage {
+        border-radius: 24px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .orb-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-shrink: 0;
+        padding-top: 6px;
+        padding-bottom: 2px;
+      }
+
+      .orb-button {
+        position: relative;
+        width: clamp(135px, 21vh, 200px);
+        height: clamp(135px, 21vh, 200px);
+        flex-shrink: 0;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+
+      .orb-aura {
+        position: absolute;
+        inset: -12px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(255, 133, 179, 0.35), rgba(167, 139, 250, 0.25), rgba(56, 189, 248, 0.22), transparent 72%);
+        filter: blur(20px);
+        pointer-events: none;
+        transition: transform 140ms ease-out;
+      }
+
+      .orb-orbitals {
+        position: absolute;
+        inset: -12px;
+        width: calc(100% + 24px);
+        height: calc(100% + 24px);
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      .orb-vessel {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 208, 228, 0.38);
+        background: radial-gradient(circle at 35% 30%, rgba(255, 133, 179, 0.36) 0%, rgba(167, 139, 250, 0.34) 34%, rgba(56, 189, 248, 0.24) 60%, rgba(10, 14, 31, 0.96) 90%);
+        box-shadow: inset 0 2px 18px rgba(255, 255, 255, 0.28), inset 0 -20px 36px rgba(7, 9, 19, 0.75), 0 16px 48px rgba(7, 9, 19, 0.75);
+        transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .orb-nebula {
+        position: absolute;
+        inset: 8px;
+        border-radius: 999px;
+        background: conic-gradient(from 40deg, rgba(255, 133, 179, 0.32), rgba(56, 189, 248, 0.16), rgba(167, 139, 250, 0.38), rgba(253, 230, 138, 0.2), rgba(255, 133, 179, 0.32));
+        filter: blur(9px);
+        animation: orb-spin 34s linear infinite;
+      }
+
+      .orb-svg {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .orb-glaze {
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        top: 10px;
+        height: 44px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent);
+        pointer-events: none;
+      }
+
+      @keyframes orb-spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes orb-spin-rev {
+        from { transform: rotate(360deg); }
+        to { transform: rotate(0deg); }
+      }
+
+      @keyframes orb-breathe {
+        0%, 100% { transform: scale(0.985); }
+        50% { transform: scale(1.022); }
+      }
+
+      .orbit-ring-1 {
+        transform-origin: 50px 50px;
+        animation: orb-spin 36s linear infinite;
+      }
+
+      .orbit-ring-2 {
+        transform-origin: 50px 50px;
+        animation: orb-spin-rev 26s linear infinite;
+      }
+
+      .orb-button[data-state="thinking"] .orb-nebula,
+      .orb-button[data-state="thinking"] .orbit-ring-1,
+      .orb-button[data-state="thinking"] .inner-orbit-1 {
+        animation-duration: 10s;
+      }
+
+      .orb-button[data-state="idle"] .orb-vessel {
+        animation: orb-breathe 4.6s ease-in-out infinite;
+      }
+
+      .orb-meta-line {
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .orb-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--soft-gold);
+      }
+
+      /* Stream & Command Bar */
+      .stream-box {
+        border-radius: 16px;
+        border: 1px solid rgba(255, 196, 224, 0.16);
+        background: rgba(6, 8, 18, 0.48);
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 70px;
+        overflow: hidden;
+      }
+
+      .stream-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+        flex-shrink: 0;
+      }
+
+      .chat-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-right: 4px;
+      }
+
+      .msg-row {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        max-width: 92%;
+      }
+
+      .msg-row.user {
+        align-self: flex-end;
+        align-items: flex-end;
+      }
+
+      .msg-row.aiko {
+        align-self: flex-start;
+        align-items: flex-start;
+      }
+
+      .msg-meta {
+        font-size: 10.5px;
+        color: var(--text-muted);
+      }
+
+      .msg-bubble {
+        padding: 8px 12px;
+        border-radius: 14px;
+        font-size: 13px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .msg-row.user .msg-bubble {
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        background: rgba(56, 189, 248, 0.16);
+        border-bottom-right-radius: 4px;
+      }
+
+      .msg-row.aiko .msg-bubble {
+        border: 1px solid rgba(255, 196, 224, 0.22);
+        background: rgba(24, 30, 52, 0.68);
+        border-bottom-left-radius: 4px;
+      }
+
+      .composer {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        border-radius: 15px;
+        padding: 7px 9px;
+        flex: 0 0 auto;
+      }
+
+      .composer textarea {
+        flex: 1;
+        min-height: 36px;
+        max-height: 84px;
+        resize: none;
+        border: none;
+        background: transparent;
+        color: var(--text-primary);
+        padding: 6px 8px;
+        font-size: 13.5px;
+        outline: none;
+      }
+
+      .inline-tool-row {
+        display: flex;
+        gap: 6px;
+      }
+
+      .inline-input {
+        flex: 1;
+        min-width: 0;
+        height: 33px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 196, 224, 0.16);
+        background: rgba(6, 8, 18, 0.6);
+        color: var(--text-primary);
+        padding: 0 9px;
+        font-size: 12px;
+        outline: none;
+      }
+
+      /* Dedicated Settings Tab */
+      .settings-tab {
+        position: relative;
+        z-index: 40;
+        display: none;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-bottom: 12px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 196, 224, 0.26) transparent;
+      }
+
+      .settings-tab.active {
+        display: flex;
+      }
+
+      .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .settings-card {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .settings-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .settings-card-head h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .field-label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .field-textarea {
+        width: 100%;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 196, 224, 0.18);
+        background: rgba(6, 8, 18, 0.72);
+        color: var(--text-primary);
+        padding: 8px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        resize: vertical;
+        outline: none;
+      }
+
+      @media (min-width: 900px) and (min-height: 620px) {
+        html,
+        body {
+          height: 100%;
+          margin: 0;
+          padding: 0;
+          overflow: hidden;
+        }
+        .shell {
+          height: 100dvh;
+          min-height: 0;
+          overflow: hidden;
+        }
+        .dash-grid {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow: hidden;
+        }
+        .side-card {
+          min-height: 0;
+          overflow-y: auto;
+          overflow-x: hidden;
+        }
+        .center-stage {
+          min-height: 0;
+          overflow: hidden;
+        }
+        .stream-box {
+          min-height: 70px;
+          max-height: none;
+          overflow: hidden;
+        }
+      }
+
+      @media (max-width: 899px), (max-height: 619px) {
+        html,
+        body {
+          height: auto;
+          min-height: 100dvh;
+          overflow-y: auto;
+          overflow-x: hidden;
+        }
+        .shell {
+          height: auto;
+          min-height: 100dvh;
+          overflow: visible;
+        }
+        .dash-grid {
+          grid-template-columns: 1fr;
+          flex: none;
+          overflow: visible;
+        }
+        .center-stage {
+          order: 1;
+          overflow: visible;
+        }
+        .left-col {
+          order: 2;
+        }
+        .right-col {
+          order: 3;
+        }
+        .side-card {
+          overflow: visible;
+        }
+        .stream-box {
+          min-height: 220px;
+          max-height: 360px;
+        }
+        .settings-tab {
+          overflow: visible;
+        }
+        .settings-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .orb-nebula,
+        .orb-vessel,
+        .orbit-ring-1,
+        .orbit-ring-2,
+        .inner-orbit-1,
+        .sun-reflect,
+        .moon-reflect,
+        .boat-light,
+        .lantern-dot {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene-backdrop" aria-hidden="true">
+      <div class="sky-night"></div>
+      <div class="sky-sunset" id="skySunset"></div>
+      <div class="sky-stars" id="skyStars">
+        <span class="sky-star" style="left: 14%; top: 16%; width: 2px; height: 2px"></span>
+        <span class="sky-star" style="left: 27%; top: 24%; width: 1.5px; height: 1.5px"></span>
+        <span class="sky-star" style="left: 42%; top: 11%; width: 2px; height: 2px"></span>
+        <span class="sky-star" style="left: 59%; top: 15%; width: 1.8px; height: 1.8px"></span>
+        <span class="sky-star" style="left: 74%; top: 21%; width: 2px; height: 2px"></span>
+        <span class="sky-star" style="left: 86%; top: 14%; width: 1.5px; height: 1.5px"></span>
+      </div>
+      <div class="celestial-sun" id="celestialSun"></div>
+      <div class="celestial-moon" id="celestialMoon"></div>
+
+      <div class="ocean-horizon">
+        <div class="ocean-warm-glow" id="oceanWarmGlow"></div>
+        <div class="sun-reflect" id="sunReflect"></div>
+        <div class="moon-reflect" id="moonReflect"></div>
+        <div class="boat-light">
+          <span style="width: 6px; height: 6px; border-radius: 999px; background: #fde68a; box-shadow: 0 0 10px #fde68a"></span>
+          <span style="width: 16px; height: 1px; background: linear-gradient(90deg, rgba(253,230,138,0.55), transparent)"></span>
+        </div>
+      </div>
+
+      <svg class="shore-svg" viewBox="0 0 1440 240" preserveAspectRatio="none">
+        <path d="M0,240 L0,164 Q180,104 390,148 Q580,185 780,166 Q980,142 1210,130 Q1330,124 1440,142 L1440,240 Z" fill="rgba(12, 16, 36, 0.56)" />
+        <path d="M0,240 L0,158 Q85,140 165,154 L195,142 L212,158 L245,146 L268,165 Q360,185 520,214 L600,240 Z" fill="rgba(8, 11, 24, 0.85)" />
+        <path d="M1110,240 Q1220,202 1295,186 L1320,170 L1338,182 L1385,168 L1440,175 L1440,240 Z" fill="rgba(8, 11, 24, 0.88)" />
+        <path d="M90,240 Q175,204 280,224 L340,240 Z" fill="#060812" />
+        <g transform="translate(152, 112)" fill="#060812">
+          <path d="M-4,6 Q34,12 72,6 L75,0 Q34,6 -7,0 Z" />
+          <rect x="4" y="16" width="60" height="4.5" rx="1" />
+          <rect x="31.5" y="7" width="5" height="10" />
+          <rect x="13" y="7" width="6" height="54" />
+          <rect x="49" y="7" width="6" height="54" />
+        </g>
+      </svg>
+
+      <span class="lantern-dot" style="bottom: 34.5%; left: 12.2%; width: 7px; height: 7px; background: #fde68a; box-shadow: 0 0 12px #fde68a"></span>
+      <span class="lantern-dot" style="bottom: 34.2%; left: 16.4%; width: 5px; height: 5px; background: #fde68a; box-shadow: 0 0 10px #fde68a; animation-delay: 1.1s"></span>
+      <span class="lantern-dot" style="bottom: 35.4%; left: 88.5%; width: 5px; height: 5px; background: #fde68a; box-shadow: 0 0 10px #fde68a; animation-delay: 1.8s"></span>
+
+      <canvas id="ambientCanvas"></canvas>
+    </div>
+
+    <div class="shell">
+      <header class="ios-glass top-bar">
+        <div class="brand-row">
+          <h1 class="brand-title" id="brandTitle">桜 Aiko</h1>
+          <span class="mono state-pill">
+            <span class="orb-dot" id="topStateDot" aria-hidden="true"></span>
+            <span id="topStateLabel">Idle</span>
+          </span>
+          <span class="top-meta" id="poeticMood">Sakura drift over calm water · Ready</span>
+          <button type="button" class="mono key-badge-btn" id="keyPill" style="color: #fda4af">Key: Missing</button>
+        </div>
+
+        <div class="top-actions">
+          <nav class="nav-tabs" role="tablist" aria-label="Workspace View">
+            <button class="nav-tab-btn active" type="button" role="tab" id="tabAssistantBtn" aria-selected="true">Assistant</button>
+            <button class="nav-tab-btn" type="button" role="tab" id="tabSettingsBtn" aria-selected="false">Settings</button>
+          </nav>
+          <button class="btn" type="button" id="ambientCycleBtn">Full</button>
+          <button class="btn" type="button" id="voiceToggleBtn" aria-pressed="true">Voice On</button>
+        </div>
+      </header>
+
+      <div class="alert-banner" id="alertBanner" role="alert">
+        <span id="alertText">No Google AI Studio API key is active.</span>
+        <button class="btn" type="button" id="alertKeyBtn">Open Settings</button>
+      </div>
+
+      <!-- ASSISTANT TAB -->
+      <main class="dash-grid" id="assistantView">
+        <!-- LEFT SIDEBAR: TELEMETRY & DESKTOP ACTIONS -->
+        <aside class="ios-glass side-card left-col">
+          <div>
+            <h2 class="section-title">
+              <span>System Telemetry</span>
+              <button type="button" id="syncStatsBtn" style="background: none; border: none; color: var(--text-muted); font-size: 11px; cursor: pointer">Sync</button>
+            </h2>
+            <div class="mono" id="sysStatsLine" style="font-size: 11.5px; color: var(--text-secondary); display: flex; justify-content: space-between">
+              <span>CPU 0%</span><span>·</span><span>RAM 0%</span><span>·</span><span>Disk 0%</span>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px">
+            <h2 class="section-title"><span>Desktop Actions</span></h2>
+            <div class="shortcut-grid">
+              <button class="shortcut-btn" type="button" data-tool="open_application" data-arg="browser">Browser</button>
+              <button class="shortcut-btn" type="button" data-tool="open_application" data-arg="vscode">VS Code</button>
+              <button class="shortcut-btn" type="button" data-tool="open_application" data-arg="terminal">Terminal</button>
+              <button class="shortcut-btn" type="button" data-tool="open_application" data-arg="explorer">Explorer</button>
+              <button class="shortcut-btn" type="button" data-tool="open_application" data-arg="notepad">Notepad</button>
+              <button class="shortcut-btn" type="button" data-tool="open_application" data-arg="calculator">Calculator</button>
+              <button class="shortcut-btn" type="button" data-tool="system_action" data-arg="screenshot">Screenshot</button>
+              <button class="shortcut-btn" type="button" data-tool="system_action" data-arg="lock_screen">Lock PC</button>
+            </div>
+            <div class="seg-3">
+              <button class="seg-btn" type="button" data-tool="system_action" data-arg="volume_up">Vol +</button>
+              <button class="seg-btn" type="button" data-tool="system_action" data-arg="volume_down">Vol -</button>
+              <button class="seg-btn" type="button" data-tool="system_action" data-arg="volume_mute">Mute</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CENTER STAGE: UNIVERSAL COSMIC ORB + CHAT STREAM + COMMAND BAR -->
+        <section class="ios-glass center-stage">
+          <div class="orb-stage">
+            <button
+              class="orb-button"
+              id="orbButton"
+              type="button"
+              data-state="idle"
+              aria-label="Universal AI Orb — click to toggle microphone or focus input"
+            >
+              <span class="orb-aura" id="orbAura" aria-hidden="true"></span>
+
+              <!-- Orbiting Miniature Moons, Rocky Meteoroids & Cosmic Cloud Wisps -->
+              <svg class="orb-orbitals" viewBox="-14 -14 128 128" aria-hidden="true">
+                <defs>
+                  <radialGradient id="orbitMoon" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="55%" stop-color="#bae6fd" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.65" />
+                  </radialGradient>
+                  <radialGradient id="orbitSakuraMoon" cx="35%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#fdf2f8" />
+                    <stop offset="60%" stop-color="#ff85b3" />
+                    <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.7" />
+                  </radialGradient>
+                </defs>
+                <g class="orbit-ring-1">
+                  <ellipse cx="50" cy="50" rx="55" ry="16" transform="rotate(-18 50 50)" fill="none" stroke="rgba(255, 196, 224, 0.28)" stroke-width="0.6" stroke-dasharray="4 3" />
+                  <circle cx="-3" cy="66" r="3.1" fill="url(#orbitMoon)" />
+                  <circle cx="-4" cy="65.4" r="0.75" fill="rgba(15,23,42,0.28)" />
+                  <polygon points="102,31 105,33 103.5,35.8 100.8,34.6" fill="#cbd5e1" opacity="0.88" />
+                  <polygon points="20,35 22.3,36 21.2,38.1 19.2,37.3" fill="#94a3b8" opacity="0.82" />
+                  <circle cx="81" cy="40" r="1.15" fill="#fde68a" />
+                </g>
+                <g class="orbit-ring-2">
+                  <ellipse cx="50" cy="50" rx="52" ry="14" transform="rotate(24 50 50)" fill="none" stroke="rgba(56, 189, 248, 0.32)" stroke-width="0.55" />
+                  <ellipse cx="96" cy="69" rx="5.6" ry="2.3" transform="rotate(24 96 69)" fill="rgba(167, 139, 250, 0.38)" />
+                  <ellipse cx="4" cy="31" rx="4.8" ry="1.9" transform="rotate(24 4 31)" fill="rgba(255, 133, 179, 0.36)" />
+                  <circle cx="91" cy="67" r="2.5" fill="url(#orbitSakuraMoon)" />
+                  <polygon points="8,32 10.2,30.9 11.2,33.1 8.9,34.1" fill="#e2e8f0" opacity="0.85" />
+                </g>
+              </svg>
+
+              <span class="orb-vessel" id="orbVessel">
+                <span class="orb-nebula" aria-hidden="true"></span>
+                <svg class="orb-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="universeCore" cx="50%" cy="48%" r="44%">
+                      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.92" />
+                      <stop offset="22%" stop-color="#ff85b3" stop-opacity="0.58" />
+                      <stop offset="56%" stop-color="#a78bfa" stop-opacity="0.28" />
+                      <stop offset="78%" stop-color="#38bdf8" stop-opacity="0.14" />
+                      <stop offset="100%" stop-color="#070913" stop-opacity="0" />
+                    </radialGradient>
+                    <radialGradient id="innerNebulaCloud" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
+                      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.34" />
+                      <stop offset="100%" stop-color="#070913" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="50" cy="50" r="41" fill="url(#universeCore)" />
+                  <g class="inner-orbit-1" style="transform-origin: 50px 50px; animation: orb-spin 36s linear infinite">
+                    <ellipse cx="50" cy="50" rx="38" ry="14" transform="rotate(-24 50 50)" fill="none" stroke="rgba(255, 196, 224, 0.36)" stroke-width="0.5" stroke-dasharray="3 2.5" />
+                    <circle cx="85" cy="36" r="1.7" fill="#ff85b3" />
+                    <circle cx="15" cy="64" r="1.25" fill="#fde68a" />
+                  </g>
+                  <g style="transform-origin: 50px 50px; animation: orb-spin-rev 26s linear infinite">
+                    <ellipse cx="50" cy="50" rx="33" ry="11" transform="rotate(34 50 50)" fill="none" stroke="rgba(56, 189, 248, 0.42)" stroke-width="0.5" />
+                    <circle cx="22" cy="31" r="1.5" fill="#38bdf8" />
+                    <circle cx="77" cy="68" r="1.3" fill="#a78bfa" />
+                  </g>
+                  <g style="transform-origin: 50px 50px; animation: orb-spin 22s linear infinite">
+                    <ellipse cx="50" cy="50" rx="24" ry="8.5" transform="rotate(-62 50 50)" fill="none" stroke="rgba(253, 230, 138, 0.32)" stroke-width="0.4" />
+                    <circle cx="50" cy="26" r="1.1" fill="#fde68a" />
+                  </g>
+                  <circle cx="22" cy="26" r="1.35" fill="#fde68a" />
+                  <circle cx="76" cy="24" r="1.15" fill="#f8fafc" />
+                  <circle cx="28" cy="72" r="1.4" fill="#38bdf8" />
+                  <circle cx="78" cy="68" r="1.3" fill="#ff85b3" />
+                  <circle cx="16" cy="50" r="1.05" fill="#f8fafc" />
+                  <circle cx="84" cy="48" r="1.25" fill="#fde68a" />
+                  <circle cx="46" cy="38" r="1.4" fill="#fdf2f8" />
+                  <circle cx="58" cy="62" r="1.3" fill="#ff85b3" />
+                  <circle cx="36" cy="58" r="1.15" fill="#38bdf8" />
+                  <circle cx="66" cy="42" r="1.1" fill="#fde68a" />
+                  <circle id="cosmicGalacticGlow" cx="50" cy="50" r="14" fill="url(#innerNebulaCloud)" opacity="0.92" />
+                  <circle id="cosmicGalacticHeart" cx="50" cy="50" r="5.5" fill="#ffffff" opacity="0.85" />
+                </svg>
+                <span class="orb-glaze" aria-hidden="true"></span>
+              </span>
+            </button>
+            <div class="orb-meta-line">
+              <span class="orb-dot" id="orbDot" aria-hidden="true"></span>
+              <span class="mono" id="orbStateText" style="color: var(--text-primary); font-weight: 500">Idle</span>
+              <span aria-hidden="true" style="color: var(--text-muted)">·</span>
+              <span id="orbHint">Tap orb to speak or type below</span>
+            </div>
+          </div>
+
+          <div class="stream-box">
+            <div class="stream-head" style="flex-wrap: wrap; gap: 6px">
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span style="font-size: 12px; font-weight: 500; color: var(--text-secondary)">Conversation</span>
+                <input
+                  id="chatSearchInput"
+                  type="text"
+                  placeholder="Filter..."
+                  aria-label="Filter conversation"
+                  style="display: none; width: 120px; height: 24px; border-radius: 8px; border: 1px solid rgba(56,189,248,0.45); background: rgba(6,8,18,0.72); color: var(--text-primary); padding: 0 8px; font-size: 11px; outline: none"
+                />
+              </div>
+              <div style="display: flex; align-items: center; gap: 4px">
+                <button class="btn" type="button" id="toggleSearchBtn" style="height: 25px; font-size: 11px; padding: 0 8px">Search</button>
+                <button class="btn" type="button" id="exportMdBtn" style="height: 25px; font-size: 11px; padding: 0 8px">.md</button>
+                <button class="btn" type="button" id="exportTxtBtn" style="height: 25px; font-size: 11px; padding: 0 8px">.txt</button>
+                <button class="btn" type="button" id="resetChatBtn" style="height: 25px; font-size: 11px; padding: 0 8px">Reset</button>
+              </div>
+            </div>
+            <div class="chat-scroll" id="chatStream" aria-live="polite"></div>
+          </div>
+
+          <form class="ios-glass-strong composer" id="chatForm">
+            <textarea id="chatInput" rows="1" placeholder="Ask Aiko in English or සිංහල..." aria-label="Command input"></textarea>
+            <button class="btn" type="button" id="micBtn" aria-label="Toggle microphone">Mic</button>
+            <button class="btn btn-sakura" type="submit" id="sendBtn">Send</button>
+          </form>
+        </section>
+
+        <!-- RIGHT SIDEBAR: SKY & HORIZON, QUICK PROMPTS, NOTES/TASKS & CLIPBOARD -->
+        <aside class="ios-glass side-card right-col">
+          <div>
+            <h2 class="section-title">
+              <span>Sky &amp; Horizon</span>
+              <span class="mono" id="scenePhaseLabel" style="font-size: 11px; color: var(--text-secondary); font-weight: 400">Sunset Twilight</span>
+            </h2>
+            <div class="seg-3" id="sceneSwitch">
+              <button class="seg-btn active" type="button" data-scene="auto">Auto Cycle</button>
+              <button class="seg-btn" type="button" data-scene="sunset">Sunset</button>
+              <button class="seg-btn" type="button" data-scene="moonrise">Moonrise</button>
+            </div>
+
+            <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px; margin-top: 12px">
+              <h2 class="section-title"><span>Quick Prompts</span></h2>
+              <div class="shortcut-grid" id="quickPromptList"></div>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
+              <h2 class="section-title" style="margin: 0"><span id="utilTitle">Notes &amp; Clipboard</span></h2>
+              <div class="nav-tabs" style="padding: 2px; border-radius: 9px">
+                <button class="nav-tab-btn active" type="button" id="utilNotesBtn" style="height: 21px; padding: 0 8px; font-size: 10.5px">Notes</button>
+                <button class="nav-tab-btn" type="button" id="utilTasksBtn" style="height: 21px; padding: 0 8px; font-size: 10.5px">Tasks</button>
+              </div>
+            </div>
+            <div id="utilNotesPanel" style="display: flex; flex-direction: column; gap: 7px">
+              <div class="inline-tool-row">
+                <input class="inline-input" id="noteInput" type="text" placeholder="Quick note..." aria-label="Quick note" />
+                <button class="btn" type="button" id="saveNoteBtn">Save</button>
+                <button class="btn" type="button" id="readNotesBtn">Read</button>
+              </div>
+              <div class="inline-tool-row">
+                <input class="inline-input" id="clipInput" type="text" placeholder="Clipboard text..." aria-label="Clipboard text" />
+                <button class="btn" type="button" id="copyClipBtn">Copy</button>
+                <button class="btn" type="button" id="readClipBtn">Read</button>
+              </div>
+            </div>
+            <div id="utilTasksPanel" style="display: none; flex-direction: column; gap: 6px">
+              <div class="inline-tool-row">
+                <input class="inline-input" id="taskInput" type="text" placeholder="Add daily task..." aria-label="Add daily task" />
+                <button class="btn" type="button" id="addTaskBtn">Add</button>
+              </div>
+              <div id="taskList" class="chat-scroll" style="max-height: 92px; display: flex; flex-direction: column; gap: 4px"></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- DEDICATED SETTINGS TAB (z-index: 40) -->
+      <section class="settings-tab" id="settingsView" aria-label="Aiko Settings">
+        <div class="ios-glass settings-card" style="flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 14px 18px">
+          <div>
+            <h2 style="margin: 0; font-size: 16px">Aiko Configuration &amp; Personalization</h2>
+            <p style="margin: 2px 0 0; font-size: 12px; color: var(--text-muted)">Manage your Gemini API key, custom prompt, user details, voice engine, and atmosphere.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+            <button class="btn" type="button" id="resetDefaultsBtn">Reset Defaults</button>
+            <button class="btn btn-sakura" type="button" id="saveAllSettingsBtn">Save All Settings</button>
+            <button class="btn" type="button" id="backToAssistantBtn">Back to Assistant</button>
+          </div>
+        </div>
+
+        <div id="settingsFeedback" style="font-size: 12px; color: var(--rain-cyan); min-height: 16px; padding: 0 4px"></div>
+
+        <div class="settings-grid">
+          <!-- API KEY CARD -->
+          <div class="ios-glass settings-card">
+            <div class="settings-card-head">
+              <h2>Google AI Studio API Key</h2>
+              <span class="mono" id="keyModalStatus" style="font-size: 11px; color: var(--text-muted)">Status: Missing</span>
+            </div>
+            <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin: 0">
+              Saved locally in <span class="mono">aiko_config.json</span> for standalone offline/desktop packaging and applied immediately.
+            </p>
+            <div class="inline-tool-row">
+              <input class="inline-input mono" id="apiKeyInput" type="password" placeholder="AIza..." style="height: 36px" autocomplete="off" />
+              <button class="btn" type="button" id="toggleShowKeyBtn" style="height: 36px">Show</button>
+            </div>
+            <div id="modalFeedback" style="min-height: 16px; font-size: 12px; color: var(--rain-cyan)"></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <button class="btn" type="button" id="removeKeyBtn" style="border-color: rgba(251, 113, 133, 0.35); color: #fda4af">Remove Key</button>
+                <button class="btn" type="button" id="restoreEnvKeyBtn">Restore Env Key</button>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <button class="btn" type="button" id="testKeyBtn">Test Connection</button>
+                <button class="btn btn-sakura" type="button" id="saveKeyBtn">Save Key</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- DISPLAY & AMBIENCE CARD -->
+          <div class="ios-glass settings-card">
+            <div class="settings-card-head">
+              <h2>Sky, Horizon &amp; Ambience</h2>
+              <span class="mono" id="settingsScenePhase" style="font-size: 11px; color: var(--text-muted)">Auto Cycle</span>
+            </div>
+            <div>
+              <span style="font-size: 12px; color: var(--text-secondary)">Particle Intensity (Sakura, Snow &amp; Fireflies)</span>
+              <div class="seg-3" id="settingsAmbientSwitch">
+                <button class="seg-btn active" type="button" data-ambient="full">Full</button>
+                <button class="seg-btn" type="button" data-ambient="gentle">Gentle</button>
+                <button class="seg-btn" type="button" data-ambient="off">Off</button>
+              </div>
+            </div>
+            <div>
+              <span style="font-size: 12px; color: var(--text-secondary)">Coastal Horizon Phase</span>
+              <div class="seg-3" id="settingsSceneSwitch">
+                <button class="seg-btn active" type="button" data-scene="auto">Auto Cycle</button>
+                <button class="seg-btn" type="button" data-scene="sunset">Sunset</button>
+                <button class="seg-btn" type="button" data-scene="moonrise">Moonrise</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ASSISTANT IDENTITY & CUSTOM PROMPT -->
+          <div class="ios-glass settings-card">
+            <div class="settings-card-head">
+              <h2>Assistant Identity &amp; Prompt</h2>
+              <span class="mono" id="savedBadge" style="font-size: 11px; color: var(--rain-cyan)"></span>
+            </div>
+            <div class="choice-list" id="personaList"></div>
+            <div class="seg-3" id="toneList"></div>
+            <div class="field-grid-2">
+              <label class="field-label">
+                <span>Assistant Name</span>
+                <input class="inline-input" id="nameInput" type="text" maxlength="32" value="Aiko" />
+              </label>
+              <label class="field-label">
+                <span>Response Language</span>
+                <select class="inline-input" id="languageSelect" style="background: rgba(6, 8, 18, 0.88)">
+                  <option value="bilingual">EN + සිංහල</option>
+                  <option value="english">English</option>
+                  <option value="sinhala">සිංහල</option>
+                </select>
+              </label>
+            </div>
+            <label class="field-label">
+              <span>Custom System Instructions</span>
+              <textarea class="field-textarea" id="customPromptInput" rows="3" maxlength="1200" placeholder="Add custom rules, style guidelines, or personality notes..."></textarea>
+            </label>
+          </div>
+
+          <!-- USER PROFILE & VOICE -->
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div class="ios-glass settings-card">
+              <div class="settings-card-head">
+                <h2>User Profile &amp; Context</h2>
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-secondary); cursor: pointer">
+                  <input type="checkbox" id="userProfileEnabled" checked />
+                  <span>Include context</span>
+                </label>
+              </div>
+              <div class="field-grid-2">
+                <label class="field-label">
+                  <span>Preferred User Name</span>
+                  <input class="inline-input" id="userPrefNameInput" type="text" maxlength="48" placeholder="How Aiko addresses you" />
+                </label>
+                <label class="field-label">
+                  <span>Work / Study Context</span>
+                  <input class="inline-input" id="userRoleInput" type="text" maxlength="80" placeholder="e.g. Developer, Student..." />
+                </label>
+              </div>
+              <label class="field-label">
+                <span>User Notes</span>
+                <textarea class="field-textarea" id="userNotesInput" rows="2" maxlength="400" placeholder="Helpful facts or preferences for Aiko..."></textarea>
+              </label>
+            </div>
+
+            <div class="ios-glass settings-card">
+              <div class="settings-card-head">
+                <h2>Voice (TTS / STT)</h2>
+                <button class="btn" type="button" id="testVoiceBtn" style="height: 26px; font-size: 11px">Test Voice</button>
+              </div>
+              <label class="field-label">
+                <span>TTS Voice</span>
+                <select class="inline-input" id="ttsVoiceSelect" style="height: 34px; background: rgba(6, 8, 18, 0.88)">
+                  <option value="">Auto (Preferred English / System)</option>
+                </select>
+              </label>
+              <div class="field-grid-2">
+                <label class="field-label">
+                  <span>Rate (<span class="mono" id="ttsRateVal">1.02</span>x)</span>
+                  <input id="ttsRateInput" type="range" min="0.6" max="1.6" step="0.05" value="1.02" />
+                </label>
+                <label class="field-label">
+                  <span>Pitch (<span class="mono" id="ttsPitchVal">1.05</span>)</span>
+                  <input id="ttsPitchInput" type="range" min="0.6" max="1.5" step="0.05" value="1.05" />
+                </label>
+              </div>
+              <label class="field-label">
+                <span>Speech-to-Text (Mic) Language</span>
+                <select class="inline-input" id="sttLangSelect" style="height: 34px; background: rgba(6, 8, 18, 0.88)">
+                  <option value="en-US">English (US)</option>
+                  <option value="en-GB">English (UK)</option>
+                  <option value="si-LK">සිංහල (Sri Lanka)</option>
+                  <option value="ja-JP">日本語 (Japanese)</option>
+                </select>
+              </label>
+              <div style="display: flex; flex-wrap: wrap; gap: 14px">
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); cursor: pointer">
+                  <input type="checkbox" id="autoSpeakCheck" checked />
+                  <span>Auto-speak replies aloud</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); cursor: pointer">
+                  <input type="checkbox" id="micAutoSendCheck" checked />
+                  <span>Auto-send voice transcript</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        const sessionId = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+        const PERSONAS = [
+          { id: "assistant", title: "Aiko Friendly", subtitle: "Warm, natural anime-inspired guide" },
+          { id: "coder", title: "Sharp Tech Lead", subtitle: "Code, architecture & terminal help" },
+          { id: "executive", title: "Calm Focus", subtitle: "Priorities, notes & clean workflow" },
+          { id: "analyst", title: "Analytical", subtitle: "Diagnostics, telemetry & precision" },
+        ];
+        const TONES = [
+          { id: "friendly", title: "Friendly" },
+          { id: "sharp", title: "Sharp" },
+          { id: "analytical", title: "Analytical" },
+        ];
+        const QUICK_PROMPTS = [
+          { label: "System Check", prompt: "Check live CPU, RAM, disk, and battery status." },
+          { label: "Calm Focus Plan", prompt: "Give me a calm 3-step plan for my next deep work session." },
+          { label: "Sort Downloads", prompt: "Organize my Downloads folder cleanly by file type." },
+          { label: "Sinhala Greeting", prompt: "Say hello warmly in English and සිංහල." },
+        ];
+        const POETIC_MOOD = {
+          idle: "Sakura drift over calm water · Ready",
+          listening: "Listening across twilight waves...",
+          thinking: "Thinking beneath rising stars...",
+          speaking: "Speaking · Calm horizon",
+          muted: "Voice muted · Silent horizon",
+        };
+
+        const state = {
+          activeTab: "assistant",
+          profile: { assistant_name: "Aiko", persona: "assistant", tone: "friendly", language: "bilingual", custom_prompt: "" },
+          userProfile: { enabled: true, preferred_name: "", role_context: "", notes: "" },
+          voiceSettings: { auto_speak: true, tts_voice: "", tts_rate: 1.02, tts_pitch: 1.05, stt_lang: "en-US", mic_auto_send: true },
+          voiceEnabled: true,
+          isListening: false,
+          isSending: false,
+          orbState: "idle",
+          speechPulse: 0,
+          ambient: localStorage.getItem("aiko_ambient_intensity") || "full",
+          sceneMode: localStorage.getItem("aiko_scene_mode") || "auto",
+          chatLog: [],
+          tasks: [],
+        };
+
+        const els = {
+          skySunset: document.getElementById("skySunset"),
+          skyStars: document.getElementById("skyStars"),
+          celestialSun: document.getElementById("celestialSun"),
+          celestialMoon: document.getElementById("celestialMoon"),
+          oceanWarmGlow: document.getElementById("oceanWarmGlow"),
+          sunReflect: document.getElementById("sunReflect"),
+          moonReflect: document.getElementById("moonReflect"),
+          scenePhaseLabel: document.getElementById("scenePhaseLabel"),
+          settingsScenePhase: document.getElementById("settingsScenePhase"),
+          canvas: document.getElementById("ambientCanvas"),
+          brandTitle: document.getElementById("brandTitle"),
+          topStateDot: document.getElementById("topStateDot"),
+          topStateLabel: document.getElementById("topStateLabel"),
+          poeticMood: document.getElementById("poeticMood"),
+          keyPill: document.getElementById("keyPill"),
+          alertBanner: document.getElementById("alertBanner"),
+          alertText: document.getElementById("alertText"),
+          tabAssistantBtn: document.getElementById("tabAssistantBtn"),
+          tabSettingsBtn: document.getElementById("tabSettingsBtn"),
+          assistantView: document.getElementById("assistantView"),
+          settingsView: document.getElementById("settingsView"),
+          ambientCycleBtn: document.getElementById("ambientCycleBtn"),
+          personaList: document.getElementById("personaList"),
+          toneList: document.getElementById("toneList"),
+          nameInput: document.getElementById("nameInput"),
+          languageSelect: document.getElementById("languageSelect"),
+          savedBadge: document.getElementById("savedBadge"),
+          orbButton: document.getElementById("orbButton"),
+          orbVessel: document.getElementById("orbVessel"),
+          orbAura: document.getElementById("orbAura"),
+          orbDot: document.getElementById("orbDot"),
+          orbStateText: document.getElementById("orbStateText"),
+          orbHint: document.getElementById("orbHint"),
+          cosmicGalacticGlow: document.getElementById("cosmicGalacticGlow"),
+          cosmicGalacticHeart: document.getElementById("cosmicGalacticHeart"),
+          chatStream: document.getElementById("chatStream"),
+          chatForm: document.getElementById("chatForm"),
+          chatInput: document.getElementById("chatInput"),
+          micBtn: document.getElementById("micBtn"),
+          voiceToggleBtn: document.getElementById("voiceToggleBtn"),
+          quickPromptList: document.getElementById("quickPromptList"),
+          sysStatsLine: document.getElementById("sysStatsLine"),
+          keyModalStatus: document.getElementById("keyModalStatus"),
+          apiKeyInput: document.getElementById("apiKeyInput"),
+          modalFeedback: document.getElementById("modalFeedback"),
+          settingsFeedback: document.getElementById("settingsFeedback"),
+          userPrefNameInput: document.getElementById("userPrefNameInput"),
+          userRoleInput: document.getElementById("userRoleInput"),
+          customPromptInput: document.getElementById("customPromptInput"),
+          userNotesInput: document.getElementById("userNotesInput"),
+          userProfileEnabled: document.getElementById("userProfileEnabled"),
+          ttsVoiceSelect: document.getElementById("ttsVoiceSelect"),
+          ttsRateInput: document.getElementById("ttsRateInput"),
+          ttsPitchInput: document.getElementById("ttsPitchInput"),
+          ttsRateVal: document.getElementById("ttsRateVal"),
+          ttsPitchVal: document.getElementById("ttsPitchVal"),
+          sttLangSelect: document.getElementById("sttLangSelect"),
+          autoSpeakCheck: document.getElementById("autoSpeakCheck"),
+          micAutoSendCheck: document.getElementById("micAutoSendCheck"),
+        };
+
+        function switchWorkspaceTab(tab) {
+          state.activeTab = tab === "settings" ? "settings" : "assistant";
+          const isSettings = state.activeTab === "settings";
+          els.tabAssistantBtn.classList.toggle("active", !isSettings);
+          els.tabAssistantBtn.setAttribute("aria-selected", String(!isSettings));
+          els.tabSettingsBtn.classList.toggle("active", isSettings);
+          els.tabSettingsBtn.setAttribute("aria-selected", String(isSettings));
+          els.assistantView.classList.toggle("hidden", isSettings);
+          els.settingsView.classList.toggle("active", isSettings);
+          if (isSettings) {
+            populateVoices();
+            syncSettingsFields();
+            els.settingsFeedback.textContent = "";
+          }
+        }
+
+        const cycleMs = 56000;
+        const cycleStart = performance.now() - 0.16 * cycleMs;
+        function applyCelestial(p) {
+          const warmth = Math.max(0, Math.min(1, Math.cos(p * Math.PI * 2) * 0.5 + 0.5));
+          const moonStrength = 1 - warmth;
+          const sunTop = 43 + (1 - warmth) * 31;
+          const sunOpacity = Math.max(0, Math.min(1, (warmth - 0.12) / 0.55));
+          const moonTop = 71 - moonStrength * 53;
+          const moonOpacity = Math.max(0, Math.min(1, (moonStrength - 0.1) / 0.5));
+
+          els.skySunset.style.opacity = String(warmth);
+          els.skyStars.style.opacity = String(0.22 + moonStrength * 0.75);
+          els.celestialSun.style.top = sunTop + "%";
+          els.celestialSun.style.opacity = String(sunOpacity);
+          els.celestialMoon.style.top = moonTop + "%";
+          els.celestialMoon.style.opacity = String(moonOpacity);
+          els.oceanWarmGlow.style.opacity = String(warmth * 0.85);
+          els.sunReflect.style.opacity = String(sunOpacity * 0.68);
+          els.moonReflect.style.opacity = String(moonOpacity * 0.72);
+          const phase = warmth > 0.62 ? "Sunset Twilight" : warmth > 0.34 ? "Dusk Horizon" : "Moonrise Night";
+          els.scenePhaseLabel.textContent = phase;
+          els.settingsScenePhase.textContent = phase;
+        }
+
+        function tickCycle() {
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (state.sceneMode === "sunset") return applyCelestial(0.18);
+          if (state.sceneMode === "moonrise") return applyCelestial(0.8);
+          if (reduced) return applyCelestial(0.35);
+          const p = ((performance.now() - cycleStart) % cycleMs) / cycleMs;
+          applyCelestial(p);
+        }
+        tickCycle();
+        setInterval(tickCycle, 180);
+
+        let ambientRaf = 0;
+        function startAmbient() {
+          if (ambientRaf) cancelAnimationFrame(ambientRaf);
+          els.ambientCycleBtn.textContent = state.ambient.charAt(0).toUpperCase() + state.ambient.slice(1);
+          document.querySelectorAll("#settingsAmbientSwitch .seg-btn").forEach((b) =>
+            b.classList.toggle("active", b.getAttribute("data-ambient") === state.ambient)
+          );
+          const ctx = els.canvas.getContext("2d");
+          if (!ctx) return;
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (state.ambient === "off" || reduced) {
+            ctx.clearRect(0, 0, els.canvas.width, els.canvas.height);
+            return;
+          }
+
+          let w = window.innerWidth;
+          let h = window.innerHeight;
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const resize = () => {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            els.canvas.width = Math.floor(w * dpr);
+            els.canvas.height = Math.floor(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+          resize();
+          window.addEventListener("resize", resize);
+
+          const petalCount = state.ambient === "full" ? 24 : 10;
+          const snowCount = state.ambient === "full" ? 38 : 16;
+          const fireflyCount = state.ambient === "full" ? 18 : 8;
+
+          const petals = Array.from({ length: petalCount }, (_, i) => {
+            const foreground = i % 3 === 0;
+            return {
+              x: Math.random() * w,
+              y: Math.random() * h,
+              size: foreground ? 7.5 + Math.random() * 4.5 : 4 + Math.random() * 3.2,
+              vx: foreground ? -18 - Math.random() * 18 : -9 - Math.random() * 10,
+              vy: foreground ? 30 + Math.random() * 24 : 16 + Math.random() * 16,
+              phase: Math.random() * Math.PI * 2,
+              amp: foreground ? 16 + Math.random() * 18 : 8 + Math.random() * 10,
+              rot: Math.random() * Math.PI * 2,
+              rotSpeed: (Math.random() - 0.5) * (foreground ? 1.4 : 0.8),
+              opacity: foreground ? 0.55 + Math.random() * 0.32 : 0.25 + Math.random() * 0.25,
+              pink: Math.random() > 0.28,
+            };
+          });
+          const snow = Array.from({ length: snowCount }, (_, i) => {
+            const foreground = i % 4 === 0;
+            return {
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: foreground ? 2.1 + Math.random() * 1.4 : 0.9 + Math.random() * 1.1,
+              vx: -5 + Math.random() * 10,
+              vy: foreground ? 26 + Math.random() * 20 : 12 + Math.random() * 14,
+              phase: Math.random() * Math.PI * 2,
+              opacity: foreground ? 0.48 + Math.random() * 0.34 : 0.2 + Math.random() * 0.24,
+            };
+          });
+          const fireflies = Array.from({ length: fireflyCount }, () => ({
+            x: Math.random() * w,
+            y: h * (0.24 + Math.random() * 0.6),
+            r: 1.4 + Math.random() * 1.9,
+            vx: (Math.random() - 0.5) * 13,
+            vy: (Math.random() - 0.5) * 9,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.4 + Math.random() * 1.6,
+            gold: Math.random() > 0.38,
+          }));
+
+          let last = performance.now();
+          function frame(now) {
+            const dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            ctx.clearRect(0, 0, w, h);
+
+            for (const ff of fireflies) {
+              ff.phase += dt * ff.speed;
+              ff.x += (ff.vx + Math.cos(ff.phase * 0.8) * 6) * dt;
+              ff.y += (ff.vy + Math.sin(ff.phase) * 5) * dt;
+              if (ff.x < -10) ff.x = w + 10;
+              if (ff.x > w + 10) ff.x = -10;
+              if (ff.y < h * 0.16) ff.y = h * 0.78;
+              if (ff.y > h * 0.84) ff.y = h * 0.22;
+              const glow = 0.25 + (Math.sin(ff.phase) * 0.5 + 0.5) * 0.65;
+              const rgb = ff.gold ? "253, 230, 138" : "56, 189, 248";
+              ctx.beginPath();
+              ctx.arc(ff.x, ff.y, ff.r * 3.4, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(" + rgb + "," + (glow * 0.2) + ")";
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(ff.x, ff.y, ff.r, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(" + rgb + "," + glow + ")";
+              ctx.fill();
+            }
+
+            for (const f of snow) {
+              f.phase += dt * 1.1;
+              f.x += (f.vx + Math.sin(f.phase) * 9) * dt;
+              f.y += f.vy * dt;
+              if (f.y > h + 14) { f.x = Math.random() * w; f.y = -10 - Math.random() * 30; }
+              if (f.x < -12) f.x = w + 10;
+              if (f.x > w + 12) f.x = -10;
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(224,242,254," + (f.opacity * 0.22) + ")";
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(248,250,252," + f.opacity + ")";
+              ctx.fill();
+            }
+
+            for (const p of petals) {
+              p.phase += dt * 1.4;
+              p.x += (p.vx + Math.sin(p.phase) * p.amp) * dt;
+              p.y += p.vy * dt;
+              p.rot += p.rotSpeed * dt;
+              if (p.y > h + 24 || p.x < -36) { p.x = Math.random() * (w + 120); p.y = -18 - Math.random() * 40; }
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.globalAlpha = p.opacity;
+              ctx.fillStyle = p.pink ? "#ff85b3" : "#fbcfe8";
+              const s = p.size;
+              ctx.beginPath();
+              ctx.moveTo(0, s * 0.78);
+              ctx.bezierCurveTo(s * 0.96, s * 0.25, s * 0.78, -s * 0.85, s * 0.22, -s * 0.72);
+              ctx.lineTo(0, -s * 0.45);
+              ctx.lineTo(-s * 0.22, -s * 0.72);
+              ctx.bezierCurveTo(-s * 0.78, -s * 0.85, -s * 0.96, s * 0.25, 0, s * 0.78);
+              ctx.fill();
+              if (s > 7) {
+                ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+                ctx.beginPath();
+                ctx.ellipse(0, s * 0.08, s * 0.22, s * 0.35, 0, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+
+            ambientRaf = requestAnimationFrame(frame);
+          }
+          ambientRaf = requestAnimationFrame(frame);
+        }
+
+        let orbSpeakRaf = 0;
+        function setOrbState(next) {
+          state.orbState = next;
+          const visualMood = next === "idle" && !state.voiceEnabled ? "muted" : next;
+          els.orbButton.setAttribute("data-state", next);
+
+          els.cosmicGalacticGlow.setAttribute("opacity", visualMood === "muted" ? "0.55" : "0.92");
+          els.cosmicGalacticHeart.setAttribute("opacity", visualMood === "muted" ? "0.45" : "0.85");
+
+          els.poeticMood.textContent = POETIC_MOOD[visualMood] || POETIC_MOOD.idle;
+          const capState = visualMood.charAt(0).toUpperCase() + visualMood.slice(1);
+          els.orbStateText.textContent = capState;
+          els.topStateLabel.textContent = capState;
+
+          const hints = {
+            idle: "Tap orb to speak or type below",
+            listening: "Listening to your voice...",
+            thinking: "Processing your request...",
+            speaking: state.profile.assistant_name + " is speaking",
+            muted: "Voice output muted",
+          };
+          els.orbHint.textContent = hints[visualMood] || hints.idle;
+          const colors = { idle: "#fde68a", listening: "#38bdf8", thinking: "#a78bfa", speaking: "#ff85b3", muted: "#fb7185" };
+          els.orbDot.style.background = colors[visualMood] || "#fde68a";
+          els.topStateDot.style.background = colors[visualMood] || "#fde68a";
+
+          if (orbSpeakRaf) { cancelAnimationFrame(orbSpeakRaf); orbSpeakRaf = 0; }
+          if (next === "speaking" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const start = performance.now();
+            function tick(now) {
+              if (state.orbState !== "speaking") return;
+              const t = (now - start) / 1000;
+              const boost = ((state.speechPulse % 3) + 1) * 0.008;
+              const s = 1.045 + Math.sin(t * 7.2) * 0.048 + Math.sin(t * 11.8 + 0.7) * 0.028 + Math.cos(t * 4.1) * 0.018 + boost;
+              els.orbVessel.style.transform = "scale(" + s.toFixed(4) + ")";
+              els.orbAura.style.transform = "scale(" + (s * 1.08).toFixed(4) + ")";
+              orbSpeakRaf = requestAnimationFrame(tick);
+            }
+            orbSpeakRaf = requestAnimationFrame(tick);
+          } else {
+            const s = next === "listening" ? 1.05 : next === "thinking" ? 1.02 : 1;
+            els.orbVessel.style.transform = "scale(" + s + ")";
+            els.orbAura.style.transform = "scale(" + (s * 1.05) + ")";
+          }
+        }
+
+        function appendMessage(role, text, toolActions) {
+          const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const sender = role === "user" ? (state.userProfile.preferred_name || "You") : state.profile.assistant_name;
+          state.chatLog.push({ role, sender, text: String(text), time: t });
+
+          const row = document.createElement("div");
+          row.className = "msg-row " + role;
+          row.setAttribute("data-text", String(text).toLowerCase());
+          const meta = document.createElement("div");
+          meta.className = "mono msg-meta";
+          meta.textContent = sender + " · " + t;
+          row.appendChild(meta);
+
+          if (Array.isArray(toolActions) && toolActions.length) {
+            const wrap = document.createElement("div");
+            wrap.style.display = "flex";
+            wrap.style.flexWrap = "wrap";
+            wrap.style.gap = "6px";
+            for (const act of toolActions) {
+              const span = document.createElement("span");
+              span.className = "mono";
+              span.style.fontSize = "10.5px";
+              span.style.color = act.ok ? "var(--rain-cyan)" : "#fda4af";
+              span.textContent = (act.ok ? "Action: " : "Failed: ") + act.name;
+              wrap.appendChild(span);
+            }
+            row.appendChild(wrap);
+          }
+
+          const bubble = document.createElement("div");
+          bubble.className = "msg-bubble";
+          bubble.textContent = text;
+          row.appendChild(bubble);
+          const q = (document.getElementById("chatSearchInput").value || "").trim().toLowerCase();
+          if (q && !String(text).toLowerCase().includes(q)) row.style.display = "none";
+          els.chatStream.appendChild(row);
+          els.chatStream.scrollTop = els.chatStream.scrollHeight;
+        }
+
+        function renderSelectors() {
+          els.personaList.textContent = "";
+          for (const p of PERSONAS) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-card" + (state.profile.persona === p.id ? " active" : "");
+            const left = document.createElement("div");
+            const tt = document.createElement("div");
+            tt.className = "choice-title";
+            tt.textContent = p.title;
+            const ss = document.createElement("div");
+            ss.className = "choice-sub";
+            ss.textContent = p.subtitle;
+            left.appendChild(tt);
+            left.appendChild(ss);
+            const ck = document.createElement("span");
+            ck.textContent = state.profile.persona === p.id ? "✓" : "";
+            ck.style.color = "var(--rain-cyan)";
+            ck.style.fontSize = "12px";
+            btn.appendChild(left);
+            btn.appendChild(ck);
+            btn.addEventListener("click", () => savePersonalization({ ...state.profile, persona: p.id }));
+            els.personaList.appendChild(btn);
+          }
+
+          els.toneList.textContent = "";
+          for (const t of TONES) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "seg-btn" + (state.profile.tone === t.id ? " active" : "");
+            btn.textContent = t.title;
+            btn.addEventListener("click", () => savePersonalization({ ...state.profile, tone: t.id }));
+            els.toneList.appendChild(btn);
+          }
+        }
+
+        function syncSettingsFields() {
+          els.nameInput.value = state.profile.assistant_name || "Aiko";
+          els.languageSelect.value = state.profile.language || "bilingual";
+          els.customPromptInput.value = state.profile.custom_prompt || "";
+          els.userPrefNameInput.value = state.userProfile.preferred_name || "";
+          els.userRoleInput.value = state.userProfile.role_context || "";
+          els.userNotesInput.value = state.userProfile.notes || "";
+          els.userProfileEnabled.checked = state.userProfile.enabled !== false;
+
+          els.ttsVoiceSelect.value = state.voiceSettings.tts_voice || "";
+          els.ttsRateInput.value = String(state.voiceSettings.tts_rate || 1.02);
+          els.ttsPitchInput.value = String(state.voiceSettings.tts_pitch || 1.05);
+          els.ttsRateVal.textContent = Number(els.ttsRateInput.value).toFixed(2);
+          els.ttsPitchVal.textContent = Number(els.ttsPitchInput.value).toFixed(2);
+          els.sttLangSelect.value = state.voiceSettings.stt_lang || "en-US";
+          els.autoSpeakCheck.checked = state.voiceSettings.auto_speak !== false;
+          els.micAutoSendCheck.checked = state.voiceSettings.mic_auto_send !== false;
+        }
+
+        async function savePersonalization(next, extra) {
+          state.profile = { ...state.profile, ...next };
+          if (extra && extra.user_profile) state.userProfile = extra.user_profile;
+          if (extra && extra.voice_settings) {
+            state.voiceSettings = extra.voice_settings;
+            state.voiceEnabled = state.voiceSettings.auto_speak !== false;
+            els.voiceToggleBtn.setAttribute("aria-pressed", String(state.voiceEnabled));
+            els.voiceToggleBtn.textContent = state.voiceEnabled ? "Voice On" : "Muted";
+            setOrbState(state.orbState);
+          }
+          els.brandTitle.textContent = "桜 " + state.profile.assistant_name;
+          renderSelectors();
+          try {
+            const res = await fetch("/api/personalize", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                ...state.profile,
+                user_profile: state.userProfile,
+                voice_settings: state.voiceSettings,
+              }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.personalization) state.profile = data.personalization;
+              if (data.user_profile) state.userProfile = data.user_profile;
+              if (data.voice_settings) state.voiceSettings = data.voice_settings;
+              els.savedBadge.textContent = "Saved";
+              setTimeout(() => (els.savedBadge.textContent = ""), 1400);
+              return true;
+            }
+          } catch {}
+          return false;
+        }
+
+        function speakText(text) {
+          if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          const voices = window.speechSynthesis.getVoices() || [];
+          const picked = state.voiceSettings.tts_voice
+            ? voices.find((v) => v.name === state.voiceSettings.tts_voice)
+            : voices.find((v) => v.lang.startsWith("en") && /female|samantha|victoria|zira|aria|jenny|nanami|google us english/i.test(v.name));
+          if (picked) u.voice = picked;
+          u.rate = state.voiceSettings.tts_rate || 1.02;
+          u.pitch = state.voiceSettings.tts_pitch || 1.05;
+          u.onstart = () => setOrbState("speaking");
+          u.onboundary = () => { state.speechPulse += 1; };
+          u.onend = () => setOrbState(state.isListening ? "listening" : "idle");
+          u.onerror = () => setOrbState(state.isListening ? "listening" : "idle");
+          window.speechSynthesis.speak(u);
+        }
+
+        async function sendChat(raw) {
+          const text = (raw !== undefined ? raw : els.chatInput.value).trim();
+          if (!text || state.isSending) return;
+          state.isSending = true;
+          if (raw === undefined) els.chatInput.value = "";
+          setOrbState("thinking");
+          appendMessage("user", text);
+          try {
+            const res = await fetch("/api/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ session_id: sessionId, message: text }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              setOrbState("idle");
+              const msg = data.detail || "Request failed. Open Settings to check your API key.";
+              els.alertText.textContent = msg;
+              els.alertBanner.classList.add("visible");
+              appendMessage("aiko", msg);
+            } else {
+              els.alertBanner.classList.remove("visible");
+              setOrbState("idle");
+              appendMessage("aiko", data.reply, data.tool_actions);
+              speakText(data.reply);
+              if (Array.isArray(data.tool_actions) && data.tool_actions.some((a) => a.name === "manage_tasks")) {
+                refreshTasks();
+              }
+            }
+          } catch {
+            setOrbState("idle");
+            appendMessage("aiko", "Connection error while contacting Aiko.");
+          } finally {
+            state.isSending = false;
+            refreshTelemetry();
+          }
+        }
+
+        async function runAction(tool, args, label) {
+          try {
+            const res = await fetch("/api/action", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ tool, args }),
+            });
+            const data = await res.json();
+            const r = data.result || {};
+            const msg = r.detail || r.error || r.notes || (r.text ? "Clipboard: " + r.text : (label || tool) + " done.");
+            appendMessage("aiko", String(msg), [{ name: tool, ok: Boolean(data.ok) }]);
+            refreshTelemetry();
+          } catch {
+            appendMessage("aiko", "Could not run local action.");
+          }
+        }
+
+        async function refreshStatus() {
+          try {
+            const res = await fetch("/api/status");
+            const data = await res.json();
+            if (data.configured && data.masked_key) {
+              els.keyPill.textContent = "Key: " + data.masked_key;
+              els.keyPill.style.color = "var(--rain-cyan)";
+              els.keyModalStatus.textContent = "Active: " + data.masked_key;
+              els.alertBanner.classList.remove("visible");
+            } else {
+              els.keyPill.textContent = "Key: Missing";
+              els.keyPill.style.color = "#fda4af";
+              els.keyModalStatus.textContent = "Status: Missing";
+              els.alertText.textContent = "No Google AI Studio API key is active. Open Settings to add your key.";
+              els.alertBanner.classList.add("visible");
+            }
+            if (data.personalization) {
+              state.profile = { ...state.profile, ...data.personalization };
+              els.brandTitle.textContent = "桜 " + state.profile.assistant_name;
+              renderSelectors();
+            }
+            if (data.user_profile) state.userProfile = data.user_profile;
+            if (data.voice_settings) {
+              state.voiceSettings = data.voice_settings;
+              state.voiceEnabled = data.voice_settings.auto_speak !== false;
+              els.voiceToggleBtn.setAttribute("aria-pressed", String(state.voiceEnabled));
+              els.voiceToggleBtn.textContent = state.voiceEnabled ? "Voice On" : "Muted";
+            }
+            setOrbState(state.orbState);
+            syncSettingsFields();
+          } catch {}
+        }
+
+        async function refreshTelemetry() {
+          try {
+            const res = await fetch("/api/telemetry");
+            const d = await res.json();
+            els.sysStatsLine.textContent = "";
+            const third = d.battery ? "Bat " + d.battery.percent + "%" : "Disk " + d.disk_percent + "%";
+            const items = ["CPU " + d.cpu_percent + "%", "·", "RAM " + d.ram_percent + "%", "·", third];
+            for (const part of items) {
+              const s = document.createElement("span");
+              s.textContent = part;
+              els.sysStatsLine.appendChild(s);
+            }
+          } catch {}
+        }
+
+        for (const q of QUICK_PROMPTS) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "shortcut-btn";
+          btn.textContent = q.label;
+          btn.addEventListener("click", () => sendChat(q.prompt));
+          els.quickPromptList.appendChild(btn);
+        }
+
+        document.querySelectorAll("[data-tool]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tool = btn.getAttribute("data-tool");
+            const arg = btn.getAttribute("data-arg");
+            const args = tool === "open_application" ? { app_name: arg } : { action: arg };
+            runAction(tool, args, btn.textContent);
+          });
+        });
+
+        function setSceneMode(mode) {
+          state.sceneMode = mode;
+          localStorage.setItem("aiko_scene_mode", state.sceneMode);
+          document.querySelectorAll("#sceneSwitch .seg-btn, #settingsSceneSwitch .seg-btn").forEach((b) =>
+            b.classList.toggle("active", b.getAttribute("data-scene") === state.sceneMode)
+          );
+          tickCycle();
+        }
+
+        els.ambientCycleBtn.addEventListener("click", () => {
+          const order = ["full", "gentle", "off"];
+          state.ambient = order[(order.indexOf(state.ambient) + 1) % order.length];
+          localStorage.setItem("aiko_ambient_intensity", state.ambient);
+          startAmbient();
+        });
+
+        document.querySelectorAll("#settingsAmbientSwitch .seg-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.ambient = btn.getAttribute("data-ambient");
+            localStorage.setItem("aiko_ambient_intensity", state.ambient);
+            startAmbient();
+          });
+        });
+
+        document.querySelectorAll("#sceneSwitch .seg-btn, #settingsSceneSwitch .seg-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-scene") === state.sceneMode);
+          btn.addEventListener("click", () => setSceneMode(btn.getAttribute("data-scene")));
+        });
+
+        els.tabAssistantBtn.addEventListener("click", () => switchWorkspaceTab("assistant"));
+        els.tabSettingsBtn.addEventListener("click", () => switchWorkspaceTab("settings"));
+        els.keyPill.addEventListener("click", () => switchWorkspaceTab("settings"));
+        document.getElementById("alertKeyBtn").addEventListener("click", () => switchWorkspaceTab("settings"));
+        document.getElementById("backToAssistantBtn").addEventListener("click", () => switchWorkspaceTab("assistant"));
+
+        els.chatForm.addEventListener("submit", (e) => { e.preventDefault(); sendChat(); });
+        els.chatInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
+        });
+
+        document.getElementById("resetChatBtn").addEventListener("click", async () => {
+          await fetch("/api/chat/reset", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: sessionId }),
+          }).catch(() => {});
+          state.chatLog = [];
+          els.chatStream.textContent = "";
+          appendMessage("aiko", "Session reset. Ready when you are.");
+        });
+
+        const chatSearchEl = document.getElementById("chatSearchInput");
+        document.getElementById("toggleSearchBtn").addEventListener("click", () => {
+          const showing = chatSearchEl.style.display !== "none";
+          chatSearchEl.style.display = showing ? "none" : "inline-block";
+          if (showing) {
+            chatSearchEl.value = "";
+            Array.from(els.chatStream.children).forEach((el) => (el.style.display = ""));
+          } else {
+            chatSearchEl.focus();
+          }
+        });
+        chatSearchEl.addEventListener("input", () => {
+          const q = chatSearchEl.value.trim().toLowerCase();
+          Array.from(els.chatStream.children).forEach((el) => {
+            const txt = el.getAttribute("data-text") || "";
+            el.style.display = !q || txt.includes(q) ? "" : "none";
+          });
+        });
+
+        function exportChatHistory(fmt) {
+          const lines = state.chatLog.map((m) =>
+            fmt === "md" ? "### " + m.sender + " (" + m.time + ")\n\n" + m.text + "\n" : "[" + m.time + "] " + m.sender + ": " + m.text
+          );
+          const head = fmt === "md" ? "# " + state.profile.assistant_name + " Conversation Export\n\n" : state.profile.assistant_name + " Conversation Export\n\n";
+          const blob = new Blob([head + lines.join("\n")], { type: fmt === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "aiko-chat-" + new Date().toISOString().slice(0, 10) + "." + fmt;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        }
+        document.getElementById("exportMdBtn").addEventListener("click", () => exportChatHistory("md"));
+        document.getElementById("exportTxtBtn").addEventListener("click", () => exportChatHistory("txt"));
+
+        function renderTasks() {
+          const list = document.getElementById("taskList");
+          const utilTitle = document.getElementById("utilTitle");
+          const openCount = state.tasks.filter((t) => !t.done).length;
+          if (document.getElementById("utilTasksBtn").classList.contains("active")) {
+            utilTitle.textContent = "Daily Tasks (" + openCount + ")";
+          }
+          list.textContent = "";
+          if (!state.tasks.length) {
+            const p = document.createElement("div");
+            p.style.fontSize = "11px";
+            p.style.color = "var(--text-muted)";
+            p.textContent = "No tasks yet. Add above or ask Aiko.";
+            list.appendChild(p);
+            return;
+          }
+          for (const t of state.tasks) {
+            const row = document.createElement("div");
+            row.style.display = "flex";
+            row.style.alignItems = "center";
+            row.style.justifyContent = "space-between";
+            row.style.gap = "6px";
+            row.style.padding = "4px 7px";
+            row.style.borderRadius = "8px";
+            row.style.border = "1px solid rgba(255,255,255,0.1)";
+            row.style.background = "rgba(6,8,18,0.45)";
+            const left = document.createElement("button");
+            left.type = "button";
+            left.style.cssText = "flex:1;min-width:0;text-align:left;background:none;border:none;color:inherit;font-size:11.5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" + (t.done ? "text-decoration:line-through;color:var(--text-muted);" : "");
+            left.textContent = (t.done ? "✓ " : "○ ") + t.title;
+            left.addEventListener("click", () => taskAction("toggle", t.id));
+            const del = document.createElement("button");
+            del.type = "button";
+            del.style.cssText = "background:none;border:none;color:var(--text-muted);font-size:11px;cursor:pointer;";
+            del.textContent = "×";
+            del.addEventListener("click", () => taskAction("remove", t.id));
+            row.appendChild(left);
+            row.appendChild(del);
+            list.appendChild(row);
+          }
+        }
+        async function refreshTasks() {
+          try {
+            const res = await fetch("/api/tasks");
+            const d = await res.json();
+            if (Array.isArray(d.tasks)) { state.tasks = d.tasks; renderTasks(); }
+          } catch {}
+        }
+        async function taskAction(action, titleOrId) {
+          try {
+            const res = await fetch("/api/action", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ tool: "manage_tasks", args: { action, title_or_id: titleOrId } }),
+            });
+            const d = await res.json();
+            if (d.ok && d.result && Array.isArray(d.result.tasks)) { state.tasks = d.result.tasks; renderTasks(); }
+          } catch {}
+        }
+        document.getElementById("utilNotesBtn").addEventListener("click", () => {
+          document.getElementById("utilNotesBtn").classList.add("active");
+          document.getElementById("utilTasksBtn").classList.remove("active");
+          document.getElementById("utilNotesPanel").style.display = "flex";
+          document.getElementById("utilTasksPanel").style.display = "none";
+          document.getElementById("utilTitle").textContent = "Notes & Clipboard";
+        });
+        document.getElementById("utilTasksBtn").addEventListener("click", () => {
+          document.getElementById("utilTasksBtn").classList.add("active");
+          document.getElementById("utilNotesBtn").classList.remove("active");
+          document.getElementById("utilNotesPanel").style.display = "none";
+          document.getElementById("utilTasksPanel").style.display = "flex";
+          renderTasks();
+        });
+        document.getElementById("addTaskBtn").addEventListener("click", () => {
+          const el = document.getElementById("taskInput");
+          if (el.value.trim()) { taskAction("add", el.value.trim()); el.value = ""; }
+        });
+        document.getElementById("taskInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); document.getElementById("addTaskBtn").click(); }
+        });
+
+        els.voiceToggleBtn.addEventListener("click", () => {
+          state.voiceEnabled = !state.voiceEnabled;
+          els.voiceToggleBtn.setAttribute("aria-pressed", String(state.voiceEnabled));
+          els.voiceToggleBtn.textContent = state.voiceEnabled ? "Voice On" : "Muted";
+          if (!state.voiceEnabled && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+          setOrbState(state.isListening ? "listening" : "idle");
+        });
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let rec = null;
+        if (SpeechRec) {
+          rec = new SpeechRec();
+          rec.lang = state.voiceSettings.stt_lang || "en-US";
+          rec.onresult = (e) => {
+            const txt = e.results?.[0]?.[0]?.transcript || "";
+            if (txt) {
+              if (state.voiceSettings.mic_auto_send !== false) sendChat(txt);
+              else { els.chatInput.value = txt; els.chatInput.focus(); }
+            }
+          };
+          rec.onend = () => { state.isListening = false; if (state.orbState === "listening") setOrbState("idle"); };
+          rec.onerror = () => { state.isListening = false; if (state.orbState === "listening") setOrbState("idle"); };
+        }
+        function toggleMic() {
+          if (!rec) { els.chatInput.focus(); return; }
+          if (state.isListening) { rec.stop(); state.isListening = false; setOrbState("idle"); }
+          else {
+            rec.lang = state.voiceSettings.stt_lang || "en-US";
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            state.isListening = true;
+            setOrbState("listening");
+            try { rec.start(); } catch { state.isListening = false; setOrbState("idle"); }
+          }
+        }
+        els.micBtn.addEventListener("click", toggleMic);
+        els.orbButton.addEventListener("click", toggleMic);
+
+        document.getElementById("syncStatsBtn").addEventListener("click", refreshTelemetry);
+        document.getElementById("saveNoteBtn").addEventListener("click", () => {
+          const el = document.getElementById("noteInput");
+          if (el.value.trim()) { runAction("manage_note", { action: "save", content: el.value.trim() }, "Save Note"); el.value = ""; }
+        });
+        document.getElementById("readNotesBtn").addEventListener("click", () => runAction("manage_note", { action: "read" }, "Read Notes"));
+        document.getElementById("copyClipBtn").addEventListener("click", () => {
+          const el = document.getElementById("clipInput");
+          if (el.value.trim()) runAction("clipboard_control", { action: "copy", text: el.value.trim() }, "Copy");
+        });
+        document.getElementById("readClipBtn").addEventListener("click", () => runAction("clipboard_control", { action: "read" }, "Read Clipboard"));
+
+        function populateVoices() {
+          if (!("speechSynthesis" in window)) return;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const current = state.voiceSettings.tts_voice || "";
+          els.ttsVoiceSelect.textContent = "";
+          const autoOpt = document.createElement("option");
+          autoOpt.value = "";
+          autoOpt.textContent = "Auto (Preferred English / System)";
+          els.ttsVoiceSelect.appendChild(autoOpt);
+          for (const v of voices) {
+            const opt = document.createElement("option");
+            opt.value = v.name;
+            opt.textContent = v.name + " (" + v.lang + ")";
+            els.ttsVoiceSelect.appendChild(opt);
+          }
+          els.ttsVoiceSelect.value = current;
+        }
+
+        document.getElementById("toggleShowKeyBtn").addEventListener("click", (e) => {
+          const show = els.apiKeyInput.type === "password";
+          els.apiKeyInput.type = show ? "text" : "password";
+          e.target.textContent = show ? "Hide" : "Show";
+        });
+        document.getElementById("testKeyBtn").addEventListener("click", async () => {
+          els.modalFeedback.textContent = "Testing Google AI Studio connection...";
+          try {
+            const res = await fetch("/api/settings/test", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ api_key: els.apiKeyInput.value.trim() }),
+            });
+            const data = await res.json();
+            els.modalFeedback.textContent = res.ok
+              ? "Connected (" + data.model + ", " + data.latency_ms + " ms)."
+              : (data.detail || "Connection test failed.");
+          } catch {
+            els.modalFeedback.textContent = "Could not reach backend for test.";
+          }
+        });
+        document.getElementById("saveKeyBtn").addEventListener("click", async () => {
+          const key = els.apiKeyInput.value.trim();
+          if (!key) { els.modalFeedback.textContent = "Please enter an API key."; return; }
+          els.modalFeedback.textContent = "Validating and saving...";
+          const res = await fetch("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ api_key: key }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            els.modalFeedback.textContent = data.detail || "Could not validate key.";
+          } else {
+            els.apiKeyInput.value = "";
+            els.modalFeedback.textContent = "API key saved and active!";
+            await refreshStatus();
+          }
+        });
+        document.getElementById("removeKeyBtn").addEventListener("click", async () => {
+          await fetch("/api/settings", { method: "DELETE" });
+          await refreshStatus();
+          els.modalFeedback.textContent = "API key removed.";
+        });
+        document.getElementById("restoreEnvKeyBtn").addEventListener("click", async () => {
+          const res = await fetch("/api/settings/restore-env", { method: "POST" });
+          const data = await res.json();
+          els.modalFeedback.textContent = res.ok ? "Environment key restored." : (data.detail || "No environment key found.");
+          await refreshStatus();
+        });
+
+        els.ttsRateInput.addEventListener("input", () => {
+          els.ttsRateVal.textContent = Number(els.ttsRateInput.value).toFixed(2);
+        });
+        els.ttsPitchInput.addEventListener("input", () => {
+          els.ttsPitchVal.textContent = Number(els.ttsPitchInput.value).toFixed(2);
+        });
+        document.getElementById("testVoiceBtn").addEventListener("click", () => {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance("Hello, I am " + (els.nameInput.value.trim() || "Aiko") + ", ready by the ocean twilight.");
+          const voices = window.speechSynthesis.getVoices() || [];
+          const picked = els.ttsVoiceSelect.value ? voices.find((v) => v.name === els.ttsVoiceSelect.value) : null;
+          if (picked) u.voice = picked;
+          u.rate = Number(els.ttsRateInput.value) || 1.02;
+          u.pitch = Number(els.ttsPitchInput.value) || 1.05;
+          window.speechSynthesis.speak(u);
+        });
+
+        document.getElementById("saveAllSettingsBtn").addEventListener("click", async () => {
+          const ok = await savePersonalization(
+            {
+              assistant_name: els.nameInput.value.trim() || "Aiko",
+              language: els.languageSelect.value,
+              custom_prompt: els.customPromptInput.value.trim(),
+            },
+            {
+              user_profile: {
+                enabled: els.userProfileEnabled.checked,
+                preferred_name: els.userPrefNameInput.value.trim(),
+                role_context: els.userRoleInput.value.trim(),
+                notes: els.userNotesInput.value.trim(),
+              },
+              voice_settings: {
+                auto_speak: els.autoSpeakCheck.checked,
+                tts_voice: els.ttsVoiceSelect.value,
+                tts_rate: Number(els.ttsRateInput.value) || 1.02,
+                tts_pitch: Number(els.ttsPitchInput.value) || 1.05,
+                stt_lang: els.sttLangSelect.value,
+                mic_auto_send: els.micAutoSendCheck.checked,
+              },
+            }
+          );
+          els.settingsFeedback.textContent = ok ? "All Aiko settings saved locally." : "Failed to save settings.";
+          setTimeout(() => (els.settingsFeedback.textContent = ""), 2500);
+        });
+
+        document.getElementById("resetDefaultsBtn").addEventListener("click", async () => {
+          const res = await fetch("/api/personalize/reset", { method: "POST" });
+          if (res.ok) {
+            await refreshStatus();
+            els.settingsFeedback.textContent = "All settings reset to defaults.";
+            setTimeout(() => (els.settingsFeedback.textContent = ""), 2500);
+          }
+        });
+
+        appendMessage("aiko", "Ocean twilight console ready. Tap the cosmic orb to speak or type a command below.");
+        renderSelectors();
+        startAmbient();
+        refreshStatus();
+        refreshTelemetry();
+        refreshTasks();
+        setInterval(refreshTelemetry, 5000);
+      })();
+    </script>
+  </body>
+</html>

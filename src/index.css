@@ -1,0 +1,404 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #060812;
+  --bg-glass: rgba(16, 20, 36, 0.52);
+  --bg-glass-strong: rgba(24, 30, 52, 0.68);
+  --border-glass: rgba(255, 196, 224, 0.22);
+  --border-active: rgba(56, 189, 248, 0.52);
+  --sakura: #ff85b3;
+  --rain-cyan: #38bdf8;
+  --twilight-violet: #a78bfa;
+  --soft-gold: #fde68a;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Inter", "Noto Sans Sinhala", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100%;
+}
+
+.aiko-app-shell {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.aiko-topbar {
+  flex: 0 0 auto;
+  min-height: 52px;
+}
+
+.aiko-dash-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+
+.aiko-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 196, 224, 0.28) transparent;
+}
+
+.aiko-center-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.aiko-orb-vessel-size {
+  width: clamp(135px, 21vh, 200px);
+  height: clamp(135px, 21vh, 200px);
+  flex-shrink: 0;
+}
+
+.aiko-stream-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 70px;
+}
+
+.aiko-composer-bar {
+  flex: 0 0 auto;
+}
+
+.aiko-settings-tab {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 196, 224, 0.28) transparent;
+}
+
+@media (min-width: 900px) and (min-height: 620px) {
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  #root {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .aiko-app-shell {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .aiko-dash-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-columns: minmax(230px, 260px) minmax(0, 1fr) minmax(238px, 268px);
+  }
+
+  .aiko-sidebar {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .aiko-left-col {
+    order: 1;
+  }
+
+  .aiko-center-col {
+    order: 2;
+  }
+
+  .aiko-right-col {
+    order: 3;
+  }
+
+  .aiko-center-stage {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .aiko-stream-card {
+    min-height: 70px;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 899px), (max-height: 619px) {
+  html,
+  body,
+  #root {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .aiko-app-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .aiko-dash-grid {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .aiko-center-col {
+    order: 1;
+  }
+
+  .aiko-left-col {
+    order: 2;
+  }
+
+  .aiko-right-col {
+    order: 3;
+  }
+
+  .aiko-sidebar {
+    overflow: visible;
+  }
+
+  .aiko-stream-card {
+    min-height: 220px;
+    max-height: 360px;
+    overflow: hidden;
+  }
+
+  .aiko-settings-tab {
+    overflow: visible;
+  }
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* iOS Pure Frosted Glass Surfaces */
+.ios-glass {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 18px 42px rgba(3, 5, 14, 0.48);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.ios-glass-strong {
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-glass);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 24px 60px rgba(2, 4, 12, 0.65);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+
+/* Ocean Wave Shimmer, Boat Light & Cosmic Orb Keyframes (GPU-composited) */
+@keyframes ocean-drift-a {
+  0%,
+  100% {
+    transform: translate3d(-1.5%, 0, 0);
+  }
+  50% {
+    transform: translate3d(1.5%, 2px, 0);
+  }
+}
+
+@keyframes ocean-drift-b {
+  0%,
+  100% {
+    transform: translate3d(1.5%, 1px, 0);
+  }
+  50% {
+    transform: translate3d(-1.5%, -2px, 0);
+  }
+}
+
+@keyframes boat-glide {
+  0% {
+    transform: translate3d(0px, 0px, 0px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(95px, -1px, 0px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+    opacity: 0.45;
+  }
+}
+
+@keyframes lantern-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(0.985);
+  }
+  50% {
+    transform: scale(1.022);
+  }
+}
+
+@keyframes orb-drift-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orb-drift-spin-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes orb-aura-pulse {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.animate-ocean-a {
+  animation: ocean-drift-a 9s ease-in-out infinite;
+}
+
+.animate-ocean-b {
+  animation: ocean-drift-b 12s ease-in-out infinite;
+}
+
+.animate-boat-glide {
+  animation: boat-glide 38s ease-in-out infinite;
+}
+
+.animate-lantern-glow {
+  animation: lantern-glow 3.6s ease-in-out infinite;
+}
+
+.animate-orb-breathe {
+  animation: orb-breathe 4.6s ease-in-out infinite;
+}
+
+.animate-orb-spin {
+  animation: orb-drift-spin 36s linear infinite;
+}
+
+.animate-orb-spin-fast {
+  animation: orb-drift-spin 11s linear infinite;
+}
+
+.animate-orb-spin-rev {
+  animation: orb-drift-spin-rev 26s linear infinite;
+}
+
+.animate-orb-aura {
+  animation: orb-aura-pulse 3.2s ease-in-out infinite;
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ocean-a,
+  .animate-ocean-b,
+  .animate-boat-glide,
+  .animate-lantern-glow,
+  .animate-orb-breathe,
+  .animate-orb-spin,
+  .animate-orb-spin-fast,
+  .animate-orb-spin-rev,
+  .animate-orb-aura,
+  .animate-star-twinkle {
+    animation: none !important;
+  }
+}
+
+.aiko-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 196, 224, 0.24) transparent;
+}
+
+.aiko-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.aiko-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.aiko-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 196, 224, 0.24);
+  border-radius: 9999px;
+}

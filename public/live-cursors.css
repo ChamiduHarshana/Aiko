@@ -1,0 +1,220 @@
+/* ==========================================================================
+   Simulated Live Collaboration Cursors (Vanilla CSS)
+   ========================================================================== */
+
+.lc-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9990;
+  overflow: hidden;
+  user-select: none;
+}
+
+.lc-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.lc-cursor.is-visible {
+  opacity: 1;
+}
+
+.lc-cursor-arrow {
+  display: block;
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.48));
+}
+
+.lc-cursor-tag {
+  position: absolute;
+  top: 17px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: var(--lc-color, #ff85b3);
+  color: #0b0e17;
+  font-family: "Inter", "Noto Sans Sinhala", system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(11, 14, 23, 0.35);
+}
+
+/* Element Outline, Badge, Selection Highlights & Caret */
+.lc-outline-box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border: 1.5px solid var(--lc-color, #ff85b3);
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  box-sizing: border-box;
+}
+
+.lc-outline-box.is-active {
+  opacity: 1;
+}
+
+.lc-outline-box.is-flashing {
+  animation: lc-soft-flash 1000ms ease-out forwards;
+}
+
+.lc-outline-badge {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: -1.5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--lc-color, #ff85b3);
+  color: #0b0e17;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+}
+
+.lc-selection-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lc-selection-rect {
+  position: fixed;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.lc-caret {
+  position: fixed;
+  width: 2px;
+  border-radius: 1px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.lc-caret.is-active {
+  opacity: 1;
+  animation: lc-caret-blink 800ms steps(2, start) infinite;
+}
+
+@keyframes lc-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.12;
+  }
+}
+
+@keyframes lc-soft-flash {
+  0% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0), inset 0 0 18px var(--lc-soft-bg, rgba(255, 133, 179, 0.2));
+  }
+  30% {
+    opacity: 1;
+    box-shadow: 0 0 14px var(--lc-soft-bg, rgba(255, 133, 179, 0.25)), inset 0 0 22px var(--lc-soft-bg, rgba(255, 133, 179, 0.22));
+  }
+  100% {
+    opacity: 0;
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+/* Demo Preview Chip with On/Off Toggle */
+.lc-demo-chip {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 9995;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: rgba(18, 24, 39, 0.86);
+  border: 1px solid rgba(255, 133, 179, 0.26);
+  color: #cbd5e1;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.lc-demo-label {
+  white-space: nowrap;
+}
+
+.lc-demo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.lc-demo-toggle[aria-checked="true"] {
+  background: rgba(0, 247, 255, 0.14);
+  border-color: rgba(0, 247, 255, 0.45);
+  color: #00f7ff;
+}
+
+.lc-demo-toggle:focus-visible {
+  outline: 2px solid #00f7ff;
+  outline-offset: 2px;
+}
+
+/* Under 560px: show only 1 cursor and hide the outline badge */
+@media (max-width: 559px) {
+  .lc-cursor[data-peer-index="1"],
+  .lc-cursor[data-peer-index="2"] {
+    display: none !important;
+  }
+
+  .lc-outline-badge {
+    display: none !important;
+  }
+
+  .lc-demo-chip {
+    right: 10px;
+    bottom: 68px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}
+
+/* Reduced motion: disable the whole effect */
+@media (prefers-reduced-motion: reduce) {
+  .lc-overlay,
+  .lc-demo-chip {
+    display: none !important;
+  }
+}
