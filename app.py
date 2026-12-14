@@ -12,6 +12,8 @@ import platform
 import shutil
 import socket
 import subprocess
+import time
+from collections import deque
 import sys
 import threading
 import time
@@ -35,7 +37,7 @@ from pydantic import BaseModel, Field
 # ---------------------------------------------------------------------------
 
 APP_NAME = "Aiko"
-DEFAULT_MODEL = os.environ.get("AIKO_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.environ.get("AIKO_MODEL", "gemini-3.5-flash-lite")
 
 AIKO_SYSTEM_INSTRUCTION = """You are {name}, a sharp, friendly, capable Japanese-anime-inspired desktop AI assistant.
 Active Persona: {persona_desc}
@@ -944,6 +946,57 @@ class ActionPayload(BaseModel):
     args: dict[str, Any] = Field(default_factory=dict)
 
 
+@app.middleware("http")
+async def local_only(request, call_next):
+    """Block other websites (CSRF) and DNS rebinding from driving desktop tools."""
+    local = {"127.0.0.1", "localhost"}
+    origin = request.headers.get("origin")
+    if request.url.hostname not in local or (
+        origin and origin != f"{request.url.scheme}://{request.headers.get('host')}"
+    ):
+        return JSONResponse({"detail": "Forbidden"}, status_code=403)
+    response = await call_next(request)
+    if request.url.path.startswith("/api/") and request.url.path != "/api/logs":
+        REQUEST_LOG.append(f"{time.strftime('%H:%M:%S')} {request.method} {request.url.path} {response.status_code}")
+    return response
+
+
+REQUEST_LOG: deque[str] = deque(maxlen=40)
+STARTED_AT = time.monotonic()
+
+
+@app.get("/api/logs")
+def api_logs() -> dict[str, Any]:
+    return {"uptime": int(time.monotonic() - STARTED_AT), "lines": list(REQUEST_LOG)}
+
+
+MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+BACKUP_KEYS_EXCLUDED = {"api_key"}
+
+
+@app.get("/api/config")
+def api_config() -> dict[str, Any]:
+    cfg = load_config()
+    safe = {k: v for k, v in cfg.items() if k not in BACKUP_KEYS_EXCLUDED}
+    return {"config": safe, "model": cfg.get("model") or DEFAULT_MODEL, "models": MODELS}
+
+
+@app.post("/api/config")
+def api_config_import(data: dict[str, Any]) -> dict[str, Any]:
+    if "model" in data and data["model"] not in MODELS:
+        raise HTTPException(status_code=400, detail="Unknown model.")
+    cfg = load_config()
+    cfg.update({k: v for k, v in data.items() if k not in BACKUP_KEYS_EXCLUDED})
+    save_config(cfg)
+    return {"ok": True}
+
+
+@app.delete("/api/config")
+def api_config_reset() -> dict[str, Any]:
+    CONFIG_FILE.unlink(missing_ok=True)
+    return {"ok": True}
+
+
 @app.get("/api/status")
 def api_status() -> dict[str, Any]:
     cfg = load_config()
@@ -951,7 +1004,7 @@ def api_status() -> dict[str, Any]:
     return {
         "configured": bool(key),
         "masked_key": mask_api_key(key),
-        "model": DEFAULT_MODEL,
+        "model": load_config().get("model") or DEFAULT_MODEL,
         "data_dir": str(get_data_dir()),
         "personalization": get_personalization(cfg),
         "user_profile": get_user_profile(cfg),
@@ -1192,11 +1245,17 @@ def api_chat(payload: ChatPayload) -> JSONResponse:
 
     try:
         working_contents = list(history)
+        # History must start at a real user turn, never mid tool-call.
+        while len(working_contents) > 1 and not (
+            working_contents[0].role == "user"
+            and any(p.text for p in (working_contents[0].parts or []))
+        ):
+            working_contents.pop(0)
         final_text = ""
 
         for _ in range(5):
             response = client.models.generate_content(
-                model=DEFAULT_MODEL,
+                model=load_config().get("model") or DEFAULT_MODEL,
                 contents=working_contents,
                 config=config,
             )
@@ -1214,14 +1273,15 @@ def api_chat(payload: ChatPayload) -> JSONResponse:
             for call in function_calls:
                 fn_name = call.name or ""
                 fn_args = dict(call.args or {})
+                fn_args.pop("confirm", None)  # only the person may confirm sleep/shutdown
                 fn = TOOL_FUNCTIONS.get(fn_name)
                 if fn is None:
                     result: dict[str, Any] = {"ok": False, "error": f"Unknown tool: {fn_name}"}
                 else:
                     try:
                         result = fn(**fn_args)
-                    except TypeError as exc:
-                        result = {"ok": False, "error": f"Invalid arguments for {fn_name}: {exc}"}
+                    except Exception as exc:
+                        result = {"ok": False, "error": f"{fn_name} failed: {exc}"}
 
                 executed_tools.append({
                     "name": fn_name,
@@ -1231,10 +1291,11 @@ def api_chat(payload: ChatPayload) -> JSONResponse:
                 })
 
                 tool_response_parts.append(
-                    types.Part.from_function_response(
+                    types.Part(function_response=types.FunctionResponse(
+                        id=call.id,
                         name=fn_name,
                         response={"result": result},
-                    )
+                    ))
                 )
 
             working_contents.append(types.Content(role="user", parts=tool_response_parts))
@@ -1281,7 +1342,7 @@ def serve_index() -> FileResponse:
 # Port Selection & Auto-Launch Browser
 # ---------------------------------------------------------------------------
 
-def find_free_port(start_port: int = 8000, max_tries: int = 20) -> int:
+def find_free_port(start_port: int = 8000, max_tries: int = 100) -> int:
     for port in range(start_port, start_port + max_tries):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -1298,8 +1359,45 @@ def main() -> None:
     timer.daemon = True
     timer.start()
 
-    uvicorn.run(app, host="127.0.0.1", port=port, log_config=None)
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_config=None))
+    try:
+        import pystray
+        from PIL import Image, ImageDraw
+
+        image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        ImageDraw.Draw(image).ellipse((4, 4, 60, 60), fill="#ff85b3", outline="#38bdf8", width=5)
+
+        def quit_app(icon, _item):
+            server.should_exit = True
+            icon.stop()
+
+        tray = pystray.Icon("Aiko", image, "Aiko", pystray.Menu(
+            pystray.MenuItem("Open Aiko", lambda: webbrowser.open(url), default=True),
+            pystray.MenuItem("Exit Aiko", quit_app),
+        ))
+        tray.run_detached()
+    except Exception:
+        tray = None  # no tray available; the server still runs
+    server.run()
+    if tray:
+        tray.stop()
+
+
+import integrations
+import extras
+
+integrations.install(globals())
+import greetings
+
+greetings.install(globals())
+
+extras.install(globals())
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        import shell
+    except ImportError:
+        main()  # pywebview missing: fall back to the browser
+    else:
+        shell.run(app, find_free_port(8000), get_data_dir())

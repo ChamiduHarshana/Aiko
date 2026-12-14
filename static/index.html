@@ -1903,6 +1903,9 @@
           window.speechSynthesis.speak(u);
         }
 
+        window.aikoSpeak = speakText;
+        window.aikoSay = (t) => appendMessage("assistant", t);
+
         async function sendChat(raw) {
           const text = (raw !== undefined ? raw : els.chatInput.value).trim();
           if (!text || state.isSending) return;
@@ -2377,5 +2380,6 @@
         setInterval(refreshTelemetry, 5000);
       })();
     </script>
+    <script src="/static/panels.js"></script>
   </body>
 </html>
